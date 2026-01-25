@@ -1,4 +1,6 @@
 <?php
+declare(strict_types=1);
+
 /**
  * Advanced Security Configuration Example (2025 Standards)
  *

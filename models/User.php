@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 /*
  * This file is part of the Dektrium project.
@@ -343,7 +344,7 @@ class User extends ActiveRecord implements IdentityInterface
             $transaction->commit();
 
             return true;
-        } catch ($e) {
+        } catch (Exception $e) {
             $transaction->rollBack();
             Yii::warning($e->getMessage());
 

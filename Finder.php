@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 /*
  * This file is part of the Dektrium project.
@@ -12,11 +13,13 @@
 namespace AlexeiKaDev\Yii2User;
 
 use AlexeiKaDev\Yii2User\models\Account;
+use AlexeiKaDev\Yii2User\models\enums\TokenType;
 use AlexeiKaDev\Yii2User\models\Profile;
 use AlexeiKaDev\Yii2User\models\query\AccountQuery;
 use AlexeiKaDev\Yii2User\models\Token;
 use AlexeiKaDev\Yii2User\models\User;
 use yii\base\BaseObject;
+use yii\base\InvalidConfigException;
 use yii\db\ActiveQuery;
 
 /**
@@ -26,70 +29,82 @@ use yii\db\ActiveQuery;
  */
 class Finder extends BaseObject
 {
-    /** @var ActiveQuery */
-    protected $userQuery;
+    protected ?ActiveQuery $userQuery = null;
 
-    /** @var ActiveQuery */
-    protected $tokenQuery;
+    protected ?ActiveQuery $tokenQuery = null;
 
-    /** @var AccountQuery */
-    protected $accountQuery;
+    protected ?AccountQuery $accountQuery = null;
 
-    /** @var ActiveQuery */
-    protected $profileQuery;
+    protected ?ActiveQuery $profileQuery = null;
 
     /**
      * @return ActiveQuery
      */
-    public function getUserQuery()
+    public function getUserQuery(): ActiveQuery
     {
+        if ($this->userQuery === null) {
+            throw new InvalidConfigException('Finder::$userQuery must be configured.');
+        }
+
         return $this->userQuery;
     }
 
     /**
      * @return ActiveQuery
      */
-    public function getTokenQuery()
+    public function getTokenQuery(): ActiveQuery
     {
+        if ($this->tokenQuery === null) {
+            throw new InvalidConfigException('Finder::$tokenQuery must be configured.');
+        }
+
         return $this->tokenQuery;
     }
 
     /**
      * @return AccountQuery
      */
-    public function getAccountQuery()
+    public function getAccountQuery(): AccountQuery
     {
+        if ($this->accountQuery === null) {
+            throw new InvalidConfigException('Finder::$accountQuery must be configured.');
+        }
+
         return $this->accountQuery;
     }
 
     /**
      * @return ActiveQuery
      */
-    public function getProfileQuery()
+    public function getProfileQuery(): ActiveQuery
     {
+        if ($this->profileQuery === null) {
+            throw new InvalidConfigException('Finder::$profileQuery must be configured.');
+        }
+
         return $this->profileQuery;
     }
 
     /** @param AccountQuery $accountQuery */
-    public function setAccountQuery($accountQuery)
+    public function setAccountQuery(AccountQuery $accountQuery): void
     {
         $this->accountQuery = $accountQuery;
     }
 
     /** @param ActiveQuery $userQuery */
-    public function setUserQuery($userQuery)
+    public function setUserQuery(ActiveQuery $userQuery): void
     {
         $this->userQuery = $userQuery;
     }
 
     /** @param ActiveQuery $tokenQuery */
-    public function setTokenQuery($tokenQuery)
+    public function setTokenQuery(ActiveQuery $tokenQuery): void
     {
         $this->tokenQuery = $tokenQuery;
     }
 
     /** @param ActiveQuery $profileQuery */
-    public function setProfileQuery($profileQuery)
+    public function setProfileQuery(ActiveQuery $profileQuery): void
     {
         $this->profileQuery = $profileQuery;
     }
@@ -101,7 +116,7 @@ class Finder extends BaseObject
      *
      * @return User|null
      */
-    public function findUserById($id)
+    public function findUserById(int $id): ?User
     {
         return $this->findUser(['id' => $id])->one();
     }
@@ -113,7 +128,7 @@ class Finder extends BaseObject
      *
      * @return User|null
      */
-    public function findUserByUsername($username)
+    public function findUserByUsername(string $username): ?User
     {
         return $this->findUser(['username' => $username])->one();
     }
@@ -125,7 +140,7 @@ class Finder extends BaseObject
      *
      * @return User|null
      */
-    public function findUserByEmail($email)
+    public function findUserByEmail(string $email): ?User
     {
         return $this->findUser(['email' => $email])->one();
     }
@@ -137,7 +152,7 @@ class Finder extends BaseObject
      *
      * @return User|null
      */
-    public function findUserByUsernameOrEmail($usernameOrEmail)
+    public function findUserByUsernameOrEmail(string $usernameOrEmail): ?User
     {
         if (filter_var($usernameOrEmail, FILTER_VALIDATE_EMAIL)) {
             return $this->findUserByEmail($usernameOrEmail);
@@ -153,17 +168,17 @@ class Finder extends BaseObject
      *
      * @return ActiveQuery
      */
-    public function findUser($condition)
+    public function findUser($condition): ActiveQuery
     {
-        return $this->userQuery->where($condition);
+        return $this->getUserQuery()->where($condition);
     }
 
     /**
      * @return AccountQuery
      */
-    public function findAccount()
+    public function findAccount(): AccountQuery
     {
-        return $this->accountQuery;
+        return $this->getAccountQuery();
     }
 
     /**
@@ -173,9 +188,9 @@ class Finder extends BaseObject
      *
      * @return Account|null
      */
-    public function findAccountById($id)
+    public function findAccountById(int $id): ?Account
     {
-        return $this->accountQuery->where(['id' => $id])->one();
+        return $this->getAccountQuery()->where(['id' => $id])->one();
     }
 
     /**
@@ -185,9 +200,13 @@ class Finder extends BaseObject
      *
      * @return ActiveQuery
      */
-    public function findToken($condition)
+    public function findToken($condition): ActiveQuery
     {
-        return $this->tokenQuery->where($condition);
+        if (is_array($condition) && array_key_exists('type', $condition)) {
+            $condition['type'] = $this->normalizeTokenTypeCondition($condition['type']);
+        }
+
+        return $this->getTokenQuery()->where($condition);
     }
 
     /**
@@ -195,12 +214,14 @@ class Finder extends BaseObject
      *
      * @param integer $userId
      * @param string  $code
-     * @param integer $type
+     * @param integer|TokenType $type
      *
      * @return Token|null
      */
-    public function findTokenByParams($userId, $code, $type)
+    public function findTokenByParams(int $userId, string $code, TokenType|int $type): ?Token
     {
+        $type = $this->normalizeTokenTypeCondition($type);
+
         return $this->findToken([
             'user_id' => $userId,
             'code' => $code,
@@ -215,7 +236,7 @@ class Finder extends BaseObject
      *
      * @return Profile|null
      */
-    public function findProfileById($id)
+    public function findProfileById(int $id): ?Profile
     {
         return $this->findProfile(['user_id' => $id])->one();
     }
@@ -227,8 +248,21 @@ class Finder extends BaseObject
      *
      * @return ActiveQuery
      */
-    public function findProfile($condition)
+    public function findProfile($condition): ActiveQuery
     {
-        return $this->profileQuery->where($condition);
+        return $this->getProfileQuery()->where($condition);
+    }
+
+    private function normalizeTokenTypeCondition(TokenType|int|array $type): int|array
+    {
+        if ($type instanceof TokenType) {
+            return $type->value;
+        }
+
+        if (is_array($type)) {
+            return array_map(fn($item) => $item instanceof TokenType ? $item->value : $item, $type);
+        }
+
+        return $type;
     }
 }

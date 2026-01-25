@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 if (Yii::$app->user->getIsGuest()) {
     echo \yii\helpers\Html::a('Login', ['/user/security/login']);

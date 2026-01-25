@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 /*
  * This file is part of the Dektrium project.
@@ -12,28 +13,20 @@
 namespace AlexeiKaDev\Yii2User\models\enums;
 
 /**
- * Token type constants (replaces enum for PHP 7.2+ compatibility).
- *
- * @author AlexeiKaDev
+ * Token type enum for user tokens.
  */
-class TokenType
+enum TokenType: int
 {
-    const CONFIRMATION = 0;
-    const RECOVERY = 1;
-    const CONFIRM_NEW_EMAIL = 2;
-    const CONFIRM_OLD_EMAIL = 3;
+    case CONFIRMATION = 0;
+    case RECOVERY = 1;
+    case CONFIRM_NEW_EMAIL = 2;
+    case CONFIRM_OLD_EMAIL = 3;
 
     /**
-     * Returns all token type values.
      * @return int[]
      */
-    public static function values()
+    public static function values(): array
     {
-        return [
-            self::CONFIRMATION,
-            self::RECOVERY,
-            self::CONFIRM_NEW_EMAIL,
-            self::CONFIRM_OLD_EMAIL,
-        ];
+        return array_map(static fn(self $type): int => $type->value, self::cases());
     }
 }

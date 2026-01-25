@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 /**
  * @var Codeception\Scenario $scenario
@@ -33,7 +34,7 @@ $token = $I->grabRecord(Token::className(), ['user_id' => $user->id, 'type' => T
 /** @var yii\swiftmailer\Message $message */
 $message = $I->grabLastSentEmail();
 $I->assertArrayHasKey($user->email, $message->getTo());
-$I->assertContains(Html::encode($token->getUrl()), utf8_encode(quoted_printable_decode($message->getSwiftMessage()->toString())));
+$I->assertContains(Html::encode($token->getUrl()), mb_convert_encoding(quoted_printable_decode($message->getSwiftMessage()->toString()), 'UTF-8', 'ISO-8859-1'));
 
 $I->amGoingTo('reset password with invalid token');
 $user = $I->grabFixture('user', 'user_with_expired_recovery_token');

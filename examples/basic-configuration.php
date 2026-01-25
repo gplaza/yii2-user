@@ -1,4 +1,6 @@
 <?php
+declare(strict_types=1);
+
 /**
  * Basic Yii2-User Configuration Example
  *

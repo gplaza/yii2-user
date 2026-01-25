@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 /*
  * This file is part of the Dektrium project.
@@ -82,7 +83,7 @@ class Account extends ActiveRecord
         if ($this->_data === null && $this->data !== null) {
             try {
                 $this->_data = Json::decode($this->data);
-            } catch ($e) {
+            } catch (Exception $e) {
                 // Handle or log error if $this->data is not valid JSON
                 $this->_data = []; // Default to empty array or handle as error
                 Yii::warning(

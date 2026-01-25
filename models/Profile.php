@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 /*
  * This file is part of the Dektrium project.
@@ -151,7 +152,7 @@ class Profile extends ActiveRecord
             if (!empty($this->timezone)) {
                 return new DateTimeZone($this->timezone);
             }
-        } catch ($e) { // Используем импортированный Exception
+        } catch (Exception $e) {
             // Log error if needed:
             Yii::warning(
                 "Invalid timezone '{$this->timezone}' for user {$this->user_id}: " . $e->getMessage(),

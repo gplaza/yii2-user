@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 use AlexeiKaDev\Yii2User\models\Token;
 use AlexeiKaDev\Yii2User\models\User;
@@ -76,7 +77,7 @@ class RegistrationCest
         /** @var yii\swiftmailer\Message $message */
         $message = $I->grabLastSentEmail();
         $I->assertArrayHasKey($user->email, $message->getTo());
-        $I->assertContains(Html::encode($token->getUrl()), utf8_encode(quoted_printable_decode($message->getSwiftMessage()->toString())));
+        $I->assertContains(Html::encode($token->getUrl()), mb_convert_encoding(quoted_printable_decode($message->getSwiftMessage()->toString()), 'UTF-8', 'ISO-8859-1'));
         $I->assertFalse($user->isConfirmed);
     }
 
@@ -98,6 +99,6 @@ class RegistrationCest
         /** @var yii\swiftmailer\Message $message */
         $message = $I->grabLastSentEmail();
         $I->assertArrayHasKey($user->email, $message->getTo());
-        $I->assertContains('We have generated a password for you', utf8_encode(quoted_printable_decode($message->getSwiftMessage()->toString())));
+        $I->assertContains('We have generated a password for you', mb_convert_encoding(quoted_printable_decode($message->getSwiftMessage()->toString()), 'UTF-8', 'ISO-8859-1'));
     }
 }

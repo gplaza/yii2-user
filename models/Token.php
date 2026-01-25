@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 /*
  * This file is part of the Dektrium project.
@@ -24,7 +25,7 @@ use yii\helpers\Url;
  * @property int $user_id
  * @property string $code
  * @property int $created_at
- * @property int $type Token type (stored as integer)
+ * @property int|TokenType $type Token type (stored as integer in DB)
  * @property-read string $url
  * @property-read bool $isExpired
  * @property-read User|null $user Relation defined by getUser(). Null if user does not exist.
@@ -58,24 +59,18 @@ class Token extends ActiveRecord
      * @return string The token URL for the specific token type.
      * @throws \RuntimeException If the token type is invalid.
      */
-    public function getUrl()
+    public function getUrl(): string
     {
-        $route = null;
-
-        switch ($this->type) {
-            case TokenType::CONFIRMATION:
-                $route = '/user/registration/confirm';
-                break;
-            case TokenType::RECOVERY:
-                $route = '/user/recovery/reset';
-                break;
-            case TokenType::CONFIRM_NEW_EMAIL:
-            case TokenType::CONFIRM_OLD_EMAIL:
-                $route = '/user/settings/confirm';
-                break;
-            default:
-                throw new \RuntimeException('Unknown token type: ' . $this->type);
+        $tokenType = $this->resolveTokenType();
+        if ($tokenType === null) {
+            throw new \RuntimeException('Unknown token type: ' . var_export($this->type, true));
         }
+
+        $route = match ($tokenType) {
+            TokenType::CONFIRMATION => '/user/registration/confirm',
+            TokenType::RECOVERY => '/user/recovery/reset',
+            TokenType::CONFIRM_NEW_EMAIL, TokenType::CONFIRM_OLD_EMAIL => '/user/settings/confirm',
+        };
 
         return Url::toRoute([$route, 'id' => $this->user_id, 'code' => $this->code], true);
     }
@@ -83,29 +78,31 @@ class Token extends ActiveRecord
     /**
      * @return bool Whether token has expired.
      */
-    public function getIsExpired()
+    public function getIsExpired(): bool
     {
-        $expirationTime = null;
-
-        switch ($this->type) {
-            case TokenType::CONFIRMATION:
-            case TokenType::CONFIRM_NEW_EMAIL:
-            case TokenType::CONFIRM_OLD_EMAIL:
-                $expirationTime = $this->module->confirmWithin;
-                break;
-            case TokenType::RECOVERY:
-                $expirationTime = $this->module->recoverWithin;
-                break;
-            default:
-                Yii::warning("Checking expiration for unknown token type: " . $this->type . " for user {$this->user_id}", __METHOD__);
-                return true;
-        }
-
-        if ($expirationTime === null) {
+        $tokenType = $this->resolveTokenType();
+        if ($tokenType === null) {
+            Yii::warning("Checking expiration for unknown token type: " . var_export($this->type, true) . " for user {$this->user_id}", __METHOD__);
             return true;
         }
 
-        return ($this->created_at + $expirationTime) < time();
+        $expirationTime = match ($tokenType) {
+            TokenType::CONFIRMATION, TokenType::CONFIRM_NEW_EMAIL, TokenType::CONFIRM_OLD_EMAIL => $this->module->confirmWithin,
+            TokenType::RECOVERY => $this->module->recoverWithin,
+        };
+
+        return $expirationTime === null
+            ? true
+            : ($this->created_at + $expirationTime) < time();
+    }
+
+    public function beforeValidate()
+    {
+        if ($this->type instanceof TokenType) {
+            $this->type = $this->type->value;
+        }
+
+        return parent::beforeValidate();
     }
 
     /** @inheritdoc */
@@ -116,11 +113,10 @@ class Token extends ActiveRecord
             return false;
         }
 
-        if (!is_int($this->type) && $this->type !== null) {
-            Yii::error(
-                "Token type is not an integer before save: " . gettype($this->type) . " with value " . var_export($this->type, true) . " for user {$this->user_id}",
-                __METHOD__
-            );
+        if ($this->type instanceof TokenType) {
+            $this->type = $this->type->value;
+        } elseif (!is_int($this->type) && $this->type !== null) {
+            Yii::error("Token type is not an integer before save: " . gettype($this->type) . " with value " . var_export($this->type, true) . " for user {$this->user_id}", __METHOD__);
             return false;
         }
 
@@ -145,5 +141,29 @@ class Token extends ActiveRecord
     public static function primaryKey()
     {
         return ['user_id', 'code', 'type'];
+    }
+
+    public function afterFind()
+    {
+        parent::afterFind();
+        if (is_int($this->type)) {
+            $tokenType = TokenType::tryFrom($this->type);
+            if ($tokenType !== null) {
+                $this->type = $tokenType;
+            }
+        }
+    }
+
+    private function resolveTokenType(): ?TokenType
+    {
+        if ($this->type instanceof TokenType) {
+            return $this->type;
+        }
+
+        if (is_int($this->type)) {
+            return TokenType::tryFrom($this->type);
+        }
+
+        return null;
     }
 }
