@@ -51,8 +51,8 @@ class RecoveryForm extends Model
      * @param array  $config Name-value pairs that will be used to initialize the object properties.
      */
     public function __construct(
-        $finder,
-        $passwordRecoveryService,
+        Finder $finder,
+        PasswordRecoveryService $passwordRecoveryService,
         array $config = []
     ) {
         $this->finder = $finder;

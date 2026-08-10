@@ -41,7 +41,7 @@ class ResendForm extends Model
      * @param Finder $finder
      * @param array  $config
      */
-    public function __construct($mailer, $finder, $config = [])
+    public function __construct(Mailer $mailer, Finder $finder, $config = [])
     {
         $this->mailer = $mailer;
         $this->finder = $finder;

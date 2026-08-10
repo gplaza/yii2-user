@@ -49,7 +49,7 @@ class RegistrationForm extends Model
      * @param RegistrationService $registrationService
      * @param array $config
      */
-    public function __construct($registrationService, $config = [])
+    public function __construct(RegistrationService $registrationService, $config = [])
     {
         $this->registrationService = $registrationService;
         parent::__construct($config);

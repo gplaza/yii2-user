@@ -64,6 +64,12 @@ class Bootstrap implements BootstrapInterface
                 }
             }
 
+            // Make the configured module instance injectable through DI, so classes
+            // type-hinting Module get the application's module instead of a fresh one.
+            Yii::$container->setSingleton(Module::class, function () use ($module) {
+                return $module;
+            });
+
             Yii::$container->setSingleton(Finder::class, [
                 'userQuery' => Yii::$container->get('UserQuery'),
                 'profileQuery' => Yii::$container->get('ProfileQuery'),

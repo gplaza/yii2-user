@@ -71,7 +71,7 @@ class SettingsForm extends Model
      * @param Mailer $mailer The mailer instance.
      * @param array $config Name-value pairs that will be used to initialize the object properties.
      */
-    public function __construct($mailer, $config = [])
+    public function __construct(Mailer $mailer, $config = [])
     {
         $this->mailer = $mailer;
         parent::__construct($config);

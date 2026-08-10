@@ -22,7 +22,7 @@ class PasswordRecoveryService extends Component
     /** @var Module The user module instance. */
     private $module;
 
-    public function __construct($finder, $mailer, $module, $config = [])
+    public function __construct(Finder $finder, Mailer $mailer, Module $module, $config = [])
     {
         $this->finder = $finder;
         $this->mailer = $mailer;

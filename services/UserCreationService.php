@@ -22,7 +22,7 @@ class UserCreationService extends Component
     /** @var Module The user module instance. */
     private $module;
 
-    public function __construct($mailer, $module, $config = [])
+    public function __construct(Mailer $mailer, Module $module, $config = [])
     {
         $this->mailer = $mailer;
         $this->module = $module;

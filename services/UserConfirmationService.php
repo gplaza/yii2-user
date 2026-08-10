@@ -19,7 +19,7 @@ class UserConfirmationService extends Component
     /** @var Module The user module instance. */
     private $module;
 
-    public function __construct($finder, $module, $config = [])
+    public function __construct(Finder $finder, Module $module, $config = [])
     {
         $this->finder = $finder;
         $this->module = $module;

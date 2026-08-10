@@ -48,7 +48,7 @@ class UserSearch extends Model
      * @param Finder $finder The finder instance.
      * @param array  $config Name-value pairs that will be used to initialize the object properties.
      */
-    public function __construct($finder, $config = [])
+    public function __construct(Finder $finder, $config = [])
     {
         $this->finder = $finder;
         parent::__construct($config);

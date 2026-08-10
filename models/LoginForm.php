@@ -51,7 +51,7 @@ class LoginForm extends Model
      * @param Finder $finder
      * @param array  $config
      */
-    public function __construct($finder, $config = [])
+    public function __construct(Finder $finder, $config = [])
     {
         $this->finder = $finder;
         parent::__construct($config);
