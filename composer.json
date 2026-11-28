@@ -23,7 +23,7 @@
     ],
     "minimum-stability": "dev",
     "require": {
-        "php": ">=7.2 <8.5",
+        "php": ">=7.2 <8.6",
         "yiisoft/yii2": "^2.0.40",
         "yiisoft/yii2-symfonymailer": "^2.0.3|^3.0|^4.0",
         "yiisoft/yii2-authclient": "^2.1.0|^2.2|^3.0",
